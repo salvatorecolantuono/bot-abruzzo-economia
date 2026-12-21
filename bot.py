@@ -66,12 +66,16 @@ def invia_notizia(titolo, link):
         "text": testo,
         "parse_mode": "HTML"
     }
-    try:
-        risposta = requests.post(url, data=dati, timeout=15)
-        return risposta.status_code == 200
-    except Exception as e:
-        print(f"Errore invio Telegram: {e}")
-        return False
+    for tentativo in range(3):
+        try:
+            risposta = requests.post(url, data=dati, timeout=20)
+            if risposta.status_code == 200:
+                return True
+            print(f"Risposta Telegram {risposta.status_code}: {risposta.text}")
+        except Exception as e:
+            print(f"Tentativo {tentativo + 1} fallito: {e}")
+            time.sleep(2)
+    return False
 
 def estrai_testo_completo(notizia):
     parti = [
